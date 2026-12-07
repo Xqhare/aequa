@@ -40,7 +40,9 @@ impl XffString {
     /// ```
     #[must_use]
     pub fn new() -> Self {
-        XffString { value: String::new() }
+        XffString {
+            value: String::new(),
+        }
     }
 
     /// Returns the length of the string
@@ -108,7 +110,9 @@ impl From<String> for XffString {
 
 impl From<&str> for XffString {
     fn from(value: &str) -> Self {
-        XffString { value: value.to_string() }
+        XffString {
+            value: value.to_string(),
+        }
     }
 }
 

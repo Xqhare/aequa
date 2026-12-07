@@ -19,7 +19,7 @@ pub enum GraphError {
 impl std::fmt::Display for GraphError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            GraphError::NodeNotFound(idx) => write!(f, "Node at index {} not found", idx),
+            GraphError::NodeNotFound(idx) => write!(f, "Node at index {idx} not found"),
             GraphError::CannotRemoveRoot => write!(f, "The root node (index 0) cannot be removed"),
         }
     }
@@ -38,7 +38,7 @@ impl std::fmt::Display for GraphError {
 ///   memory usage at the "high-water mark."
 /// - **Index Recycling**: Indices are reused. Document that an index (e.g., `5`) might point to "Node A"
 ///   initially, but if deleted, the next `add_node` may assign index `5` to "Node B."
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Graph {
     /// Index 0 is the root / entry node by convention.
     nodes: Vec<Option<GraphNode>>,
@@ -56,17 +56,6 @@ impl PartialOrd for Graph {
     }
 }
 
-impl Default for Graph {
-    fn default() -> Self {
-        Graph {
-            nodes: Vec::new(),
-            connections: Vec::new(),
-            free_nodes: Vec::new(),
-            free_connections: Vec::new(),
-        }
-    }
-}
-
 impl Graph {
     /// Creates a new, empty graph.
     ///
@@ -75,6 +64,7 @@ impl Graph {
     /// use aequa::graph::Graph;
     /// let graph = Graph::new();
     /// ```
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
@@ -235,10 +225,11 @@ impl Graph {
     /// let n0 = graph.add_node(XffValue::from("root"), XffValue::Null);
     /// assert!(graph.has_node(n0));
     /// ```
+    #[must_use]
     pub fn has_node(&self, index: u32) -> bool {
         self.nodes
             .get(index as usize)
-            .map_or(false, |n| n.is_some())
+            .is_some_and(std::option::Option::is_some)
     }
 
     /// Returns an iterator over every node in the graph.
@@ -292,6 +283,7 @@ impl Graph {
     /// let n0 = graph.add_node(XffValue::from("root"), XffValue::Null);
     /// assert!(graph.get_node(n0).is_some());
     /// ```
+    #[must_use]
     pub fn get_node(&self, index: u32) -> Option<&GraphNode> {
         self.nodes.get(index as usize).and_then(|n| n.as_ref())
     }
@@ -368,6 +360,7 @@ impl Graph {
     /// let c0 = graph.add_connection(n0, n1, XffValue::Null).unwrap();
     /// assert!(graph.get_connection(c0).is_some());
     /// ```
+    #[must_use]
     pub fn get_connection(&self, index: u32) -> Option<&GraphConnection> {
         self.connections
             .get(index as usize)
@@ -402,6 +395,7 @@ impl Graph {
     /// graph.add_connection(n0, n1, XffValue::Null).unwrap();
     /// assert_eq!(graph.get_children(n0), vec![n1]);
     /// ```
+    #[must_use]
     pub fn get_children(&self, node_index: u32) -> Vec<u32> {
         let mut children = Vec::new();
         if let Some(node) = self.get_node(node_index) {
@@ -425,6 +419,7 @@ impl Graph {
     /// graph.add_connection(n0, n1, XffValue::Null).unwrap();
     /// assert_eq!(graph.get_parents(n1), vec![n0]);
     /// ```
+    #[must_use]
     pub fn get_parents(&self, node_index: u32) -> Vec<u32> {
         let mut parents = Vec::new();
         if let Some(node) = self.get_node(node_index) {
@@ -451,6 +446,7 @@ impl Graph {
     /// graph.add_connection(n0, n1, XffValue::Null).unwrap();
     /// assert_eq!(graph.traverse_bfs(n0), vec![n0, n1]);
     /// ```
+    #[must_use]
     pub fn traverse_bfs(&self, start_index: u32) -> Vec<u32> {
         let mut visited = Vec::new();
         let mut queue = std::collections::VecDeque::new();
@@ -491,6 +487,7 @@ impl Graph {
     /// graph.add_connection(n0, n1, XffValue::Null).unwrap();
     /// assert_eq!(graph.traverse_dfs(n0), vec![n0, n1]);
     /// ```
+    #[must_use]
     pub fn traverse_dfs(&self, start_index: u32) -> Vec<u32> {
         let mut visited = Vec::new();
         let mut stack = Vec::new();
@@ -531,6 +528,7 @@ impl Graph {
     /// graph.add_connection(n0, n1, XffValue::Null).unwrap();
     /// assert!(graph.is_reachable(n0, n1));
     /// ```
+    #[must_use]
     pub fn is_reachable(&self, from: u32, to: u32) -> bool {
         if from == to {
             return self.has_node(from);
@@ -567,16 +565,18 @@ impl Graph {
     /// graph.add_connection(n0, n0, XffValue::Null).unwrap();
     /// assert!(graph.has_cycle());
     /// ```
+    #[must_use]
     pub fn has_cycle(&self) -> bool {
         let mut visited = std::collections::HashSet::new();
         let mut stack = std::collections::HashSet::new();
 
         for i in 0..self.nodes.len() {
             let idx = i as u32;
-            if self.has_node(idx) && !visited.contains(&idx) {
-                if self.check_cycle_recursive(idx, &mut visited, &mut stack) {
-                    return true;
-                }
+            if self.has_node(idx)
+                && !visited.contains(&idx)
+                && self.check_cycle_recursive(idx, &mut visited, &mut stack)
+            {
+                return true;
             }
         }
         false
@@ -614,6 +614,7 @@ impl Graph {
     /// let n0 = graph.add_node(XffValue::from("0"), XffValue::Null);
     /// assert_eq!(graph.in_degree(n0), Some(0));
     /// ```
+    #[must_use]
     pub fn in_degree(&self, node_index: u32) -> Option<usize> {
         self.get_node(node_index)
             .map(|n| n.inbound_connections.len())
@@ -628,6 +629,7 @@ impl Graph {
     /// let n0 = graph.add_node(XffValue::from("0"), XffValue::Null);
     /// assert_eq!(graph.out_degree(n0), Some(0));
     /// ```
+    #[must_use]
     pub fn out_degree(&self, node_index: u32) -> Option<usize> {
         self.get_node(node_index)
             .map(|n| n.outbound_connections.len())
@@ -642,6 +644,7 @@ impl Graph {
     /// let n0 = graph.add_node(XffValue::from("0"), XffValue::Null);
     /// assert!(graph.is_leaf(n0));
     /// ```
+    #[must_use]
     pub fn is_leaf(&self, node_index: u32) -> bool {
         self.out_degree(node_index) == Some(0)
     }
@@ -656,6 +659,7 @@ impl Graph {
     /// let n0 = graph.add_node(XffValue::from("0"), XffValue::Null);
     /// assert!(graph.is_root_node(n0));
     /// ```
+    #[must_use]
     pub fn is_root_node(&self, node_index: u32) -> bool {
         self.in_degree(node_index) == Some(0)
     }
@@ -671,14 +675,15 @@ impl Graph {
     /// let c0 = graph.add_connection(n0, n1, XffValue::Null).unwrap();
     /// assert_eq!(graph.find_connections(n0, n1), vec![c0]);
     /// ```
+    #[must_use]
     pub fn find_connections(&self, from: u32, to: u32) -> Vec<u32> {
         let mut found = Vec::new();
         if let Some(node) = self.get_node(from) {
             for &conn_idx in &node.outbound_connections {
-                if let Some(conn) = self.get_connection(conn_idx) {
-                    if conn.to == to {
-                        found.push(conn_idx);
-                    }
+                if let Some(conn) = self.get_connection(conn_idx)
+                    && conn.to == to
+                {
+                    found.push(conn_idx);
                 }
             }
         }
@@ -697,6 +702,7 @@ impl Graph {
     /// graph.add_connection(n0, n1, XffValue::Null).unwrap();
     /// assert_eq!(graph.find_path(n0, n1), Some(vec![n0, n1]));
     /// ```
+    #[must_use]
     pub fn find_path(&self, from: u32, to: u32) -> Option<Vec<u32>> {
         if !self.has_node(from) || !self.has_node(to) {
             return None;
@@ -724,8 +730,8 @@ impl Graph {
             }
 
             for child in self.get_children(current) {
-                if !parent_map.contains_key(&child) {
-                    parent_map.insert(child, Some(current));
+                if let std::collections::hash_map::Entry::Vacant(e) = parent_map.entry(child) {
+                    e.insert(Some(current));
                     queue.push_back(child);
                 }
             }
@@ -746,6 +752,7 @@ impl Graph {
     /// let sccs = graph.find_sccs();
     /// assert_eq!(sccs.len(), 1);
     /// ```
+    #[must_use]
     pub fn find_sccs(&self) -> Vec<Vec<u32>> {
         let mut index = 0;
         let mut stack = Vec::new();
@@ -829,6 +836,7 @@ impl Graph {
     /// let export = graph.export_for_topological_sort();
     /// assert_eq!(export.len(), 1);
     /// ```
+    #[must_use]
     pub fn export_for_topological_sort(&self) -> Vec<(String, Vec<String>)> {
         let mut export = Vec::new();
         for i in 0..self.nodes.len() {

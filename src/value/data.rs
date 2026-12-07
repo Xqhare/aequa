@@ -161,6 +161,6 @@ where
 impl std::fmt::Display for Data {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         // it is a vector of bytes... debug is enough
-        write!(f, "{:?}", &self.data)
+        write!(f, "{:?}", self.data)
     }
 }

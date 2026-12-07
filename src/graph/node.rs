@@ -1,7 +1,7 @@
 use crate::XffValue;
 
 /// A node in the graph holding a payload and metadata.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct GraphNode {
     /// The payload of the node.
     pub payload: XffValue,
@@ -13,17 +13,6 @@ pub struct GraphNode {
     pub outbound_connections: Vec<u32>,
 }
 
-impl Default for GraphNode {
-    fn default() -> Self {
-        GraphNode {
-            payload: XffValue::default(),
-            metadata: XffValue::default(),
-            inbound_connections: Vec::new(),
-            outbound_connections: Vec::new(),
-        }
-    }
-}
-
 impl GraphNode {
     /// Creates a new `GraphNode` with the given payload and metadata.
     ///
@@ -32,6 +21,7 @@ impl GraphNode {
     /// use aequa::{graph::GraphNode, XffValue};
     /// let node = GraphNode::new(XffValue::from("payload"), XffValue::Null);
     /// ```
+    #[must_use]
     pub fn new(payload: XffValue, metadata: XffValue) -> Self {
         Self {
             payload,

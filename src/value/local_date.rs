@@ -11,6 +11,7 @@ pub struct LocalDate {
 
 impl LocalDate {
     /// Creates a new `LocalDate`.
+    #[must_use]
     pub fn new(year: u16, month: u8, day: u8) -> Self {
         Self { year, month, day }
     }

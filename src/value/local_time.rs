@@ -13,6 +13,7 @@ pub struct LocalTime {
 
 impl LocalTime {
     /// Creates a new `LocalTime`.
+    #[must_use]
     pub fn new(hour: u8, minute: u8, second: u8, subseconds: u64) -> Self {
         Self {
             hour,

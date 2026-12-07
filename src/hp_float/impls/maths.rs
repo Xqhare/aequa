@@ -81,9 +81,7 @@ fn mul_high_precision(a_val: i128, a_scale: u32, b_val: i128, b_scale: u32) -> H
 
     // Divide the 256-bit number (cur_hi, cur_lo) by 10 until it fits in i128::MAX.
     while cur_hi > 0 || cur_lo > max_u128 {
-        if scale == 0 {
-            panic!("attempt to multiply with overflow");
-        }
+        assert!(scale != 0, "attempt to multiply with overflow");
         // Divide (cur_hi, cur_lo) by 10 using 64-bit limbs
         let limb3 = cur_hi >> 64;
         let limb2 = cur_hi & 0xFFFF_FFFF_FFFF_FFFF;
@@ -187,7 +185,7 @@ impl Div for HpFloat {
 
         let mut q = ua / ub;
         let mut r = ua % ub;
-        let mut scale = self.scale as i64 - rhs.scale as i64;
+        let mut scale = i64::from(self.scale) - i64::from(rhs.scale);
 
         let max_u128 = i128::MAX as u128;
 
@@ -217,9 +215,7 @@ impl Div for HpFloat {
             }
 
             // Cannot fit another digit in `i128`!
-            if scale < 0 {
-                panic!("attempt to divide with overflow");
-            }
+            assert!(scale >= 0, "attempt to divide with overflow");
 
             // Round the last digit if the next fractional digit is >= 5
             if next_digit >= 5 && q < max_u128 {
@@ -248,7 +244,7 @@ fn div_rem_u128_times_10(r: u128, ub: u128) -> (u128, u128) {
     let mut cur_hi = hi;
     let mut cur_lo = lo;
     while cur_hi > 0 || cur_lo >= ub {
-        let borrow = if cur_lo < ub { 1u128 } else { 0u128 };
+        let borrow = u128::from(cur_lo < ub);
         cur_lo = cur_lo.wrapping_sub(ub);
         cur_hi = cur_hi.wrapping_sub(borrow);
         d += 1;
@@ -294,9 +290,7 @@ impl Add for HpFloat {
     fn add(self, rhs: Self) -> Self::Output {
         let (mut a, mut b, mut scale) = align_scales(self.value, self.scale, rhs.value, rhs.scale);
         while a.checked_add(b).is_none() {
-            if scale == 0 {
-                panic!("attempt to add with overflow");
-            }
+            assert!(scale != 0, "attempt to add with overflow");
             let rem_sum = (a % 10) + (b % 10);
             let carry = if rem_sum >= 5 {
                 (rem_sum + 5) / 10
@@ -351,9 +345,7 @@ impl Sub for HpFloat {
     fn sub(self, rhs: Self) -> Self::Output {
         let (mut a, mut b, mut scale) = align_scales(self.value, self.scale, rhs.value, rhs.scale);
         while a.checked_sub(b).is_none() {
-            if scale == 0 {
-                panic!("attempt to subtract with overflow");
-            }
+            assert!(scale != 0, "attempt to subtract with overflow");
             let rem_diff = (a % 10) - (b % 10);
             let carry = if rem_diff >= 5 {
                 (rem_diff + 5) / 10

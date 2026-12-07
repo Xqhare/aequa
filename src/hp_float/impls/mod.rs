@@ -94,7 +94,7 @@ pub struct HpFloat {
     ///
     /// # Note
     /// Limited to a `u32` to avoid overflow when multiplying by `i128.pow(scale)`
-    /// 10^±4_294_967_295 should really be enough for anyone
+    /// `10^±4_294_967_295` should really be enough for anyone
     scale: u32,
 }
 impl Ord for HpFloat {
@@ -205,56 +205,67 @@ impl HpFloat {
     }
 
     /// Returns true if the value is positive
+    #[must_use]
     pub fn is_positive(&self) -> bool {
         self.value > 0
     }
 
     /// Returns true if the value is negative
+    #[must_use]
     pub fn is_negative(&self) -> bool {
         self.value < 0
     }
 
     /// Returns true if the value is zero
+    #[must_use]
     pub fn is_zero(&self) -> bool {
         self.value == 0
     }
 
     /// Returns true if the value is one
+    #[must_use]
     pub fn is_one(&self) -> bool {
         self.value == 1 && self.scale == 0
     }
 
     /// Returns true if the value is between two other values
+    #[must_use]
     pub fn is_between(&self, min: &Self, max: &Self) -> bool {
         self >= min && self <= max
     }
 
     /// Creates a new `HpFloat` with a value of 0.0
+    #[must_use]
     pub fn new_zero() -> Self {
         Self::new(0, 0)
     }
 
     /// Creates a new `HpFloat` with the minimum representable value
+    #[must_use]
     pub fn new_min() -> Self {
         MIN
     }
 
     /// Creates a new `HpFloat` with the maximum representable value
+    #[must_use]
     pub fn new_max() -> Self {
         MAX
     }
 
     /// Creates a new `HpFloat` with the value of pi; 32 digits of precision
+    #[must_use]
     pub fn new_pi() -> Self {
         PI
     }
 
     /// Creates a new `HpFloat` with the value of Euler's number; 32 digits of precision
+    #[must_use]
     pub fn new_e() -> Self {
         E
     }
 
     /// Creates a new `HpFloat` with the value of tau; 32 digits of precision
+    #[must_use]
     pub fn new_tau() -> Self {
         TAU
     }
@@ -375,9 +386,9 @@ impl From<std::primitive::f64> for HpFloat {
     }
 }
 
-impl Into<std::primitive::f64> for HpFloat {
-    fn into(self) -> std::primitive::f64 {
-        self.value as f64 * 10f64.powi(-(self.scale as i32))
+impl From<HpFloat> for std::primitive::f64 {
+    fn from(val: HpFloat) -> Self {
+        val.value as f64 * 10f64.powi(-(val.scale as i32))
     }
 }
 
@@ -387,9 +398,9 @@ impl From<std::primitive::f32> for HpFloat {
     }
 }
 
-impl Into<std::primitive::f32> for HpFloat {
-    fn into(self) -> std::primitive::f32 {
-        self.value as f32 * 10f32.powi(-(self.scale as i32))
+impl From<HpFloat> for std::primitive::f32 {
+    fn from(val: HpFloat) -> Self {
+        val.value as f32 * 10f32.powi(-(val.scale as i32))
     }
 }
 
@@ -403,9 +414,7 @@ impl std::str::FromStr for HpFloat {
         if s.contains('e') || s.contains('E') {
             // For now, let's fall back to f64 for scientific notation parsing
             // or we could implement a custom parser later.
-            return Ok(std::primitive::f64::from_str(s)
-                .map(HpFloat::from)
-                .unwrap_or(Self::new(0, 0)));
+            return Ok(std::primitive::f64::from_str(s).map_or(Self::new(0, 0), HpFloat::from));
         }
 
         let parts: Vec<&str> = s.split('.').collect();
