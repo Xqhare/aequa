@@ -53,6 +53,7 @@ impl Number {
     /// # Note
     /// Casting a `Number::Float` to a `HpFloat` is lossless.
     /// However, any inaccuracies because of IEEE-754 will also be kept.
+    #[must_use]
     pub fn into_hp_float(self) -> HpFloat {
         match self {
             Number::Float(f) => f.into(),
@@ -77,6 +78,7 @@ impl Number {
     ///
     /// It is owned, in contrast to all other 'as_' functions because of the need to cast the
     /// values into an `HpFloat`.
+    #[must_use]
     pub fn as_hp_float(&self) -> HpFloat {
         self.into_hp_float()
     }

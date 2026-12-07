@@ -321,6 +321,7 @@ impl Object {
     ///     println!("{}: {}", key, value);
     /// }
     /// ```
+    #[must_use]
     pub fn iter(&self) -> std::collections::hash_map::Iter<'_, String, XffValue> {
         self.map.iter()
     }
@@ -453,7 +454,7 @@ impl PartialOrd for Object {
         if self.map.len() != other.map.len() {
             return None;
         }
-        for (key, value) in self.map.iter() {
+        for (key, value) in &self.map {
             if !other.map.contains_key(key) {
                 return None;
             }

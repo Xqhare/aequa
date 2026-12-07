@@ -12,6 +12,7 @@ pub struct LocalDateTime {
 
 impl LocalDateTime {
     /// Creates a new `LocalDateTime`.
+    #[must_use]
     pub fn new(date: LocalDate, time: LocalTime) -> Self {
         Self { date, time }
     }
@@ -51,8 +52,8 @@ impl TryFrom<&str> for LocalDateTime {
             }
         };
         let mut it = value.split(split_pattern);
-        let date = it.next().ok_or(())?.try_into().map_err(|_| ())?;
-        let time = it.next().ok_or(())?.try_into().map_err(|_| ())?;
+        let date = it.next().ok_or(())?.try_into().map_err(|()| ())?;
+        let time = it.next().ok_or(())?.try_into().map_err(|()| ())?;
         Ok(Self::new(date, time))
     }
 }

@@ -83,6 +83,7 @@ impl DateTime {
     /// let dt = DateTime::from_unix_timestamp(1.0);
     /// assert_eq!(dt.as_millis(), 1000);
     /// ```
+    #[must_use]
     pub fn from_unix_timestamp(seconds: f64) -> Self {
         // Remember, DateTime is in milliseconds
         DateTime((seconds * 1000.0) as u64)
@@ -96,6 +97,7 @@ impl DateTime {
     /// let dt = DateTime::from_unix_timestamp_millis(1000);
     /// assert_eq!(dt.as_millis(), 1000);
     /// ```
+    #[must_use]
     pub fn from_unix_timestamp_millis(ms: u64) -> Self {
         DateTime(ms)
     }

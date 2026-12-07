@@ -120,6 +120,7 @@ mod tests;
 /// let null: Option<()> = null_val.into_null();
 /// let metadata: Metadata = meta_val.into_metadata().unwrap();
 /// ```
+#[derive(Default)]
 pub enum XffValue {
     /// A string value, wrapping a `String`
     String(XffString),
@@ -131,7 +132,7 @@ pub enum XffValue {
     HpFloat(crate::hp_float::HpFloat),
     /// An array of XFF values of arbitrary length
     Array(Array),
-    /// An object of string keys and `XffValue` values (using HashMap)
+    /// An object of string keys and `XffValue` values (using `HashMap`)
     Object(Object),
     /// A sequence of Key-Value pairs where order of insertion is preserved
     OrderedObject(OrderedObject),
@@ -168,6 +169,7 @@ pub enum XffValue {
     /// Negative Infinity (IEEE 754)
     NegInfinity,
     /// A null value, representing the absence of data
+    #[default]
     Null,
     /// Deprecated
     /// Only used in v0, needed for legacy usage
@@ -177,12 +179,6 @@ pub enum XffValue {
     /// Only used in v0, needed for legacy usage
     /// An array of `CommandCharacter`s
     ArrayCmdChar(Vec<CommandCharacter>),
-}
-
-impl Default for XffValue {
-    fn default() -> Self {
-        XffValue::Null
-    }
 }
 
 // ----------------------------------------------------------
@@ -992,7 +988,7 @@ impl XffValue {
         }
     }
 
-    /// Returns the value as a HpFloat if it is a `XffValue::HpFloat` or `XffValue::Number`
+    /// Returns the value as a `HpFloat` if it is a `XffValue::HpFloat` or `XffValue::Number`
     ///
     /// If the value is a `XffValue::Number`, the value is converted to a `XffValue::HpFloat`.
     /// This operation can seldom panic: IEEE 754 NaN's, Inf's as well as any isize or usize
@@ -1000,7 +996,7 @@ impl XffValue {
     #[must_use]
     pub fn into_hp_float(&self) -> Option<crate::hp_float::HpFloat> {
         match self {
-            XffValue::HpFloat(f) => Some(f.clone()),
+            XffValue::HpFloat(f) => Some(*f),
             XffValue::Number(n) => Some(n.into_hp_float()),
             _ => None,
         }
@@ -1039,7 +1035,7 @@ impl XffValue {
         matches!(self, XffValue::Ascii(_))
     }
 
-    /// Checks if the value is an HpFloat
+    /// Checks if the value is an `HpFloat`
     #[must_use]
     pub fn is_hp_float(&self) -> bool {
         matches!(self, XffValue::HpFloat(_))
@@ -1101,7 +1097,7 @@ impl XffValue {
 
     // TODO: When stabilising XffValue::HpFloat, expanding this to also cover all other
     // `XffValue::Numbers` should be possible.
-    /// Returns the value as a reference to a HpFloat
+    /// Returns the value as a reference to a `HpFloat`
     #[must_use]
     pub fn as_hp_float(&self) -> Option<&crate::hp_float::HpFloat> {
         match self {
@@ -1151,7 +1147,7 @@ impl XffValue {
         }
     }
 
-    /// Returns the value as a mutable reference to an HpFloat
+    /// Returns the value as a mutable reference to an `HpFloat`
     pub fn as_hp_float_mut(&mut self) -> Option<&mut crate::hp_float::HpFloat> {
         match self {
             XffValue::HpFloat(f) => Some(f),

@@ -305,6 +305,7 @@ impl Metadata {
     /// let meta = Metadata::new();
     /// let obj = meta.into_object();
     /// ```
+    #[must_use]
     pub fn into_object(self) -> Object {
         self.map
     }
@@ -317,6 +318,7 @@ impl Metadata {
     /// let meta = Metadata::new();
     /// let obj = meta.as_object();
     /// ```
+    #[must_use]
     pub fn as_object(&self) -> &Object {
         &self.map
     }
