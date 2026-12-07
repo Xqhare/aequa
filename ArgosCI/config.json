@@ -1,4 +1,6 @@
 {
-  "all": true
+  "all": true,
+  "requires": ["nemesis "]
+
 }
 
