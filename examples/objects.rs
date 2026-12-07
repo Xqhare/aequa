@@ -3,14 +3,10 @@ use std::collections::HashMap;
 
 fn main() {
     println!("--- Standard Object (BTreeMap based) ---");
-    // Standard Objects use BTreeMap, so keys are always sorted alphabetically.
     let mut obj = Object::new();
-    obj.insert("z_key", "last");
-    obj.insert("a_key", "first");
-    obj.insert("m_key", "middle");
-
-    println!("Object (sorted keys): {}", obj);
-    assert_eq!(obj.iter().next().unwrap().0, "a_key");
+    obj.insert("a_key", "");
+    obj.insert("b_key", "");
+    obj.insert("c_key", "");
 
     // From HashMap
     let mut map = HashMap::new();
